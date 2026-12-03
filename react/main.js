@@ -1,7 +1,6 @@
-import '../js/auth.js';
-import '../js/store.js';
-import '../js/insights.js';
 import './style.css';
+import {Auth} from './data/auth.js';
+import {Insights} from './data/insights.js';
 import {createRoot} from 'react-dom/client';
 import {h,useState,useEffect,S,Brand,button,link,InsightsList} from './components.js';
 import {Dashboard,Expenses,Analytics} from './expense-pages.js';
@@ -12,10 +11,10 @@ import {TrackerContext,useTracker} from './context.js';
 const navigation=[['dashboard','Dashboard'],['expenses','Expenses'],['analytics','Analytics'],['goals','Goals']];
 const route=()=>readRoute(window.location);
 function Header({active}) {
-  const {session,profile} = useTracker();
+  const {session,profile,onLogout} = useTracker();
   const [menu,setMenu] = useState(false);
   const [alerts,setAlerts] = useState(false);
-  const items=window.Insights.generate();
+  const items=Insights.generate();
   useEffect(()=>{setMenu(false);setAlerts(false);},[active]);
   return h('header',{className:'header'},
     h('a',{href:'#dashboard',className:'brand-link'},h(Brand)),
@@ -29,16 +28,16 @@ function Header({active}) {
       button(profile.name||session.name,()=>{setMenu(!menu);setAlerts(false);},'secondary',{'aria-expanded':menu}),
       menu && h('div',{className:'menu'},
         link('Edit profile and budget','#setup/edit'),
-        session.guest && button('Create an account',()=>window.Auth.logout('login.html#signup')),
-        button('Sign out',()=>window.Auth.logout())))));
+        session.guest && button('Create an account',()=>onLogout('login/signup')),
+        button('Sign out',()=>onLogout())))));
 }
 function Tracker() {
   const [screen,setScreen] = useState(route);
-  const [session,setSession] = useState(()=>window.Auth.getSession());
-  const [profile,setProfile] = useState(()=>window.Auth.getSession()?S().getProfile():null);
+  const [session,setSession] = useState(()=>Auth.getSession());
+  const [profile,setProfile] = useState(()=>Auth.getSession()?S().getProfile():null);
   const [notice,setNotice] = useState('');
   function refresh(){
-    const next=window.Auth.getSession();
+    const next=Auth.getSession();
     setSession(next);
     setProfile(next?S().getProfile():null);
   }
@@ -56,6 +55,12 @@ function Tracker() {
       window.removeEventListener('storage',sync);
     };
   },[]);
+  const onLogout=(path='login')=>{
+    if(!Auth.logout().ok){setNotice('Could not sign out. Check your browser storage settings.');return;}
+    setNotice('');
+    refresh();
+    go(path);
+  };
   const onLogin=()=>{
     refresh();
     go(S().getProfile()?.onboarded?'dashboard':'setup');
@@ -66,7 +71,7 @@ function Tracker() {
     const title=!session?'Log in':(!profile?.onboarded||screen.name==='setup')?'Setup':navigation.find(([id])=>id===active)?.[1];
     document.title=(title||'Dashboard')+' · SpendSmart';
   },[active,session,profile?.onboarded,screen.name]);
-  const shared={session,profile,refresh};
+  const shared={session,profile,refresh,onLogout};
   const workspace = !session
     ? h(Login,{action:screen.name==='login'?screen.action:undefined,onLogin})
     : (!profile?.onboarded || screen.name==='setup')

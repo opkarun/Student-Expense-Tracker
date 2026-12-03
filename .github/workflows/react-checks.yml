@@ -1,7 +1,7 @@
 name: React checks
 on:
   push:
-    branches: [main, react-migration]
+    branches: [main, react-migration, react-single-entry]
   pull_request:
     branches: [main]
 permissions:
@@ -17,6 +17,10 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm test
       - run: npm run build
+      - name: Check the single HTML entry point
+        run: |
+          test "$(git ls-files '*.html')" = index.html
+          test "$(find dist -name '*.html')" = dist/index.html
   smoke-test:
     runs-on: ubuntu-24.04
     steps:

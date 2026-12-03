@@ -1,14 +1,15 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {csvText,readRoute,monthRange,localAdvice} from '../model.js';
-import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
+import {Auth} from '../data/auth.js';
+import {Store} from '../data/store.js';
 
-test('old and React URLs route correctly',()=>{
-  assert.deepEqual(readRoute({pathname:'/expenses.html',hash:'#add'}),{name:'expenses',action:'add'});
-  assert.deepEqual(readRoute({pathname:'/onboarding.html',hash:'',search:'?edit=1'}),{name:'setup',action:'edit'});
-  assert.deepEqual(readRoute({pathname:'/index.html',hash:'#login/signup'}),{name:'login',action:'signup'});
-  assert.deepEqual(readRoute({pathname:'/guest-loading.html',hash:''}),{name:'login',action:'guest'});
+test('all screens route from a single HTML entry point',()=>{
+  assert.deepEqual(readRoute({hash:''}),{name:'dashboard',action:undefined});
+  assert.deepEqual(readRoute({hash:'#expenses/add'}),{name:'expenses',action:'add'});
+  assert.deepEqual(readRoute({hash:'#setup/edit'}),{name:'setup',action:'edit'});
+  assert.deepEqual(readRoute({hash:'#login/signup'}),{name:'login',action:'signup'});
+  assert.deepEqual(readRoute({hash:'#unknown'}),{name:'dashboard',action:undefined});
 });
 test('CSV preserves values and escapes spreadsheet formulas',()=>{
   const text=csvText([{date:'2024-02-29',type:'expense',title:'=SUM("x,y")',category:'food',amount:1234}]);
@@ -22,15 +23,10 @@ test('local spending tips report budget and largest category',()=>{
 });
 test('existing storage persists session, profile, transactions and goals across a reload',()=>{
   const data=new Map();
-  const document={addEventListener(){}};
   const create=()=>{
     const localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
-    const context={document,localStorage,addEventListener(){}};
-    context.window=context;
-    for (const file of ['auth.js','store.js','insights.js']) {
-      runInNewContext(readFileSync(new URL('../../js/'+file,import.meta.url),'utf8'),context);
-    }
-    return context;
+    globalThis.window={localStorage};
+    return {Auth,Store};
   };
   const a=create();
   assert.equal(a.Auth.loginAsGuest().ok,true);
@@ -52,4 +48,9 @@ test('existing storage persists session, profile, transactions and goals across 
   assert.equal(b.Store.addContribution(goal.id,10000).completed,true);
   assert.equal(create().Store.getGoals()[0].saved,10000);
   assert.deepEqual(monthRange('2024-02',b.Store),['2024-02-01','2024-02-29']);
+  assert.equal(b.Auth.logout().ok,true);
+  assert.equal(b.Auth.getSession(),null);
+  assert.equal(b.Auth.loginAsGuest().ok,true);
+  assert.equal(b.Store.list()[0].title,'Lunch');
+  delete globalThis.window;
 });

@@ -1,5 +1,6 @@
 import {h,useState,useEffect,S,money,field,select,button,link,submit,card,empty,error,stat,Brand,progress} from './components.js';
 import {useTracker} from './context.js';
+import {Auth} from './data/auth.js';
 const amountField = {type:'number',min:'0',max:'1000000000',step:'0.01'};
 const positive = v=>Number.isFinite(Number(v))&&Number(v)>0&&Number(v)<=1e9;
 const sum = values=>values.reduce((a,b)=>a+b,0);
@@ -12,7 +13,7 @@ export function Login({action,onLogin}){
   const update=(k,v)=>setForm(prev=>({...prev,[k]:v}));
   useEffect(()=>setProblem(''),[action]);
   function handle(mode){
-    const auth=window.Auth;
+    const auth=Auth;
     const r=mode==='guest'?auth.loginAsGuest():mode==='signup'?auth.signup(form):auth.login(form);
     if(!r.ok){setProblem(r.message||'Could not start a session.');return;}
     onLogin();
@@ -32,6 +33,7 @@ export function Login({action,onLogin}){
 }
 
 export function Setup({profile,session,onFinish,action}){
+  const {onLogout}=useTracker();
   const draftKey='spendsmart.onboarding.draft.'+(session.userId||'guest');
   const [step,setStep]=useState(profile?.onboarded&&action==='budget'?2:0);
   const [issue,setIssue]=useState('');
@@ -131,7 +133,7 @@ export function Setup({profile,session,onFinish,action}){
       error(issue),h('div',{className:'actions'},step>0 && button('Back',()=>{setIssue('');setStep(step-1);}),
         submit(step===steps.length-1?'Save setup':'Next'),profile?.onboarded && link('Cancel','#dashboard'),
         session.guest && !profile?.onboarded && button('Skip guest setup',skipGuest),
-        !profile?.onboarded && button('Sign out',()=>window.Auth.logout())))));
+        !profile?.onboarded && button('Sign out',()=>onLogout())))));
 }
 
 const newGoal=()=>({name:'',target:'',saved:'',deadline:'',emoji:'🎯',colorKey:'green'});

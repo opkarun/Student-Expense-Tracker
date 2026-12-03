@@ -1,8 +1,9 @@
 import {createElement as h, useEffect, useState} from 'react';
+import {Store} from './data/store.js';
 import {images,loadImage} from './images.js';
 
 export {h, useState, useEffect};
-export const S = () => window.Store;
+export const S = () => Store;
 export const money = n => S().fmt(n || 0);
 export const category = t => (S().CATEGORIES[t.category] || S().INCOME_CATEGORIES[t.category])?.label || t.category;
 export const number = (value, min=0) => {

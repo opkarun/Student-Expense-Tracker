@@ -1,17 +1,9 @@
 export const pages = ['dashboard', 'expenses', 'analytics', 'goals', 'login', 'setup'];
-const legacyRoutes = {'expenses.html':'expenses', 'analytics.html':'analytics', 'goals.html':'goals',
-  'login.html':'login', 'guest-loading.html':'login', 'onboarding.html':'setup'};
-export function readRoute(location) {
-  const hash = location.hash.replace(/^#/, '');
-  const [name, action] = hash.split('/');
-  if (pages.includes(name)) return {name, action};
-  const filename = location.pathname.split('/').pop();
-  return {name:legacyRoutes[filename] || 'dashboard', action:
-    filename === 'guest-loading.html' ? 'guest' :
-    filename === 'onboarding.html' && name === 'budget' ? 'budget' :
-    filename === 'onboarding.html' && new URLSearchParams(location.search).get('edit') === '1' ? 'edit' :
-    name === 'signup' || name === 'add' ? name : undefined};
+export function readRoute({hash}) {
+  const [name, action] = hash.slice(1).split('/');
+  return pages.includes(name) ? {name, action} : {name:'dashboard', action:undefined};
 }
+
 export function csvText(transactions) {
   const quote = value => {
     let s = String(value ?? '');

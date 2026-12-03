@@ -68,10 +68,18 @@ try {
   await page.getByText('Goal complete!',{exact:true}).waitFor();
   await page.reload();
   await goal.getByText(/100%/).waitFor();
-  await page.goto(base+'/expenses.html#add');
+  await page.goto(base+'/#expenses/add');
   await heading('Add transaction');
+  assert.equal(new URL(page.url()).pathname,'/');
+  await button('Guest').click();
+  await button('Sign out').click();
+  await heading('Welcome back');
+  await button('Continue as guest').click();
+  await heading('Hi, Guest');
+  await nav.getByRole('link',{name:'Expenses'}).click();
+  await row.waitFor();
   assert.deepEqual(pageErrors,[]);
-  console.log('Browser smoke: images, guest setup, transactions, reload, CSV, advice, analytics, goals and legacy URL passed.');
+  console.log('Browser smoke: images, guest setup, transactions, reload, CSV, advice, analytics, goals, direct React URL and sign-out passed.');
 } finally {
   if(browser)await browser.close();
   if(server.exitCode===null&&server.signalCode===null){const end=once(server,'exit');server.kill();await end;}

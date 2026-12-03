@@ -2,6 +2,7 @@ import {h,useState,useEffect,S,money,field,select,button,link,submit,card,empty,
   TransactionList,Breakdown,Trend,BudgetList,InsightsList} from './components.js';
 import {csvText,localAdvice,monthRange} from './model.js';
 import {useTracker} from './context.js';
+import {Insights} from './data/insights.js';
 import {installedAdviceKey,requestAdvice} from './advice.js';
 
 const categories = type => (type==='income'?S().INCOME_CATEGORIES:S().CATEGORIES).map(c=>[c.id,c.label]);
@@ -65,7 +66,7 @@ export function Dashboard() {
     card('Your Setup',h('p',null,[profile.college,profile.course,profile.living].filter(Boolean).join(' · ')||'Student profile'),
       h(BudgetList),link('Edit setup','#setup/edit'))),
     spotlight && card('Goal Spotlight',h('strong',null,spotlight.emoji+' '+spotlight.name),h('p',null,money(spotlight.saved)+' saved of '+money(spotlight.target)),link('Add savings','#goals')),
-    card('Smart Insights',h(InsightsList,{items:window.Insights.generate()})));
+    card('Smart Insights',h(InsightsList,{items:Insights.generate()})));
 }
 
 export function Expenses({action}) {
@@ -182,7 +183,7 @@ export function Analytics(){
       h('span',{key:date,title:date+': '+money(amount),'aria-label':date+': '+money(amount),
         style:{backgroundColor:'rgba(16,185,129,'+(0.08+0.87*amount/largest)+')'}},Number(date.slice(-2)))))),
       card('Category Breakdown',h(Breakdown,{values:S().byCategory(...range)}))),
-    h('div',{className:'grid'},card('Smart Insights',h(InsightsList,{items:window.Insights.generate()})),
+    h('div',{className:'grid'},card('Smart Insights',h(InsightsList,{items:Insights.generate()})),
       card('Income vs Expense',stat('Income',money(totals.income)),stat('Expenses',money(totals.expenses)),
         stat('Net',money(totals.net)))));
 }
