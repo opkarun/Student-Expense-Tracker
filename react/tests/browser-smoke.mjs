@@ -65,7 +65,7 @@ try {
   const goal=page.locator('article').filter({hasText:'Books'});
   await goal.getByLabel('Contribution to Books').fill('50');
   await goal.getByRole('button',{name:'Add savings'}).click();
-  await page.getByText('Goal complete!',{exact:true}).waitFor();
+  await page.getByRole('status').getByText('Goal complete!').waitFor();
   await page.reload();
   await goal.getByText(/100%/).waitFor();
   await page.goto(base+'/expenses.html#add');

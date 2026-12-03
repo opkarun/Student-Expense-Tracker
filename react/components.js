@@ -12,7 +12,7 @@ export const number = (value, min=0) => {
 export const field = (label, value, onChange, attrs={}) =>
   h('label',{className:'field',key:label},label,h('input',{...attrs,value,onChange:e=>onChange(e.target.value)}));
 export const select = (label, value, onChange, options) =>
-  h('label',{className:'field'},label,h('select',{'aria-label':label,value,onChange:e=>onChange(e.target.value)},
+  h('label',{className:'field'},label,h('select',{value,onChange:e=>onChange(e.target.value)},
     options.map(([id,name])=>h('option',{key:id,value:id},name))));
 export const button = (label, onClick, className='secondary', options={}) =>
   h('button',{type:'button',className,onClick,...options},label);
